@@ -320,7 +320,7 @@ spec:
   source:
     chart: fluent-bit
     repoURL: https://fluent.github.io/helm-charts
-    targetRevision: 0.58.3
+    targetRevision: 0.59.0
     helm:
       valuesObject:
         config:
