@@ -20,7 +20,7 @@ spec:
   source:
     chart: kestra
     repoURL: https://helm.kestra.io/
-    targetRevision: 2.0.14
+    targetRevision: 2.1.0
     helm:
       releaseName: kestra
       valuesObject:
