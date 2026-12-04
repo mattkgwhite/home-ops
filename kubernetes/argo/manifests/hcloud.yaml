@@ -82,7 +82,7 @@ spec:
   source:
     chart: hcloud-csi
     repoURL: https://charts.hetzner.cloud
-    targetRevision: 2.24.3
+    targetRevision: 2.25.0
     helm:
       releaseName: hcloud-csi
       valuesObject:
