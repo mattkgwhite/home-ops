@@ -260,6 +260,19 @@ spec:
       releaseName: loki
       valuesObject:
         deploymentMode: SingleBinary
+        gateway:
+          affinity:
+            podAntiAffinity:
+              requiredDuringSchedulingIgnoredDuringExecution: []
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  podAffinityTerm:
+                    labelSelector:
+                      matchLabels:
+                        app.kubernetes.io/name: loki
+                        app.kubernetes.io/instance: loki
+                        app.kubernetes.io/component: gateway
+                    topologyKey: kubernetes.io/hostname
         backend:
           replicas: 0
         read:
