@@ -21,11 +21,11 @@ spec:
   data:
     - secretKey: service-secret
       remoteRef:
-        key: vikunja
+        key: vikunja-config
         property: service-secret
     - secretKey: public-url
       remoteRef:
-        key: vikunja
+        key: vikunja-config
         property: public-url
     - secretKey: database-user
       remoteRef:
