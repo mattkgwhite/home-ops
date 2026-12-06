@@ -260,10 +260,10 @@ spec:
       releaseName: loki
       valuesObject:
         deploymentMode: SingleBinary
-        deploymentStrategy:
-          rollingUpdate:
-            maxUnavailable: 1
         gateway:
+          deploymentStrategy:
+            rollingUpdate:
+              maxUnavailable: 1
           affinity:
             podAntiAffinity:
               requiredDuringSchedulingIgnoredDuringExecution: []
