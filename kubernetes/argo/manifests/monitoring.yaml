@@ -336,7 +336,7 @@ spec:
   source:
     chart: fluent-bit
     repoURL: https://fluent.github.io/helm-charts
-    targetRevision: 0.59.0
+    targetRevision: 0.59.1
     helm:
       valuesObject:
         config:
