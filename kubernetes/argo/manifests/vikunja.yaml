@@ -85,7 +85,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: vikunja
-          image: vikunja/vikunja:2.8.0
+          image: vikunja/vikunja:2.9.1
           env:
             - name: VIKUNJA_SERVICE_PUBLICURL_FILE
               value: /run/secrets/vikunja/public-url
