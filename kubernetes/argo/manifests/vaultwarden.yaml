@@ -99,7 +99,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-      - image: vaultwarden/server:1.37.5
+      - image: vaultwarden/server:1.38.0
         name: vault-warden
         env:
         - name: ROCKET_PORT
