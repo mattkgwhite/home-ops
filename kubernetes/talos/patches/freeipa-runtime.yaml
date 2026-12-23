@@ -1,0 +1,13 @@
+# Apply only on the worker selected by the freeipa RuntimeClass.
+# Match Talos's cgroupfs driver and base spec, leaving the default runc handler alone.
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: freeipa
+content: |
+  [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.freeipa]
+    runtime_type = "io.containerd.runc.v2"
+    base_runtime_spec = "/etc/cri/conf.d/base-spec.json"
+    cgroup_writable = true
+
+    [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.freeipa.options]
+      ShimCgroup = "/podruntime/shim"
