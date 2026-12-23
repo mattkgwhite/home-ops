@@ -1,0 +1,172 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: opentodo
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+---
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: opentodo-setup-token
+  namespace: opentodo
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  length: 32
+  digits: 8
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: opentodo-setup-token
+  namespace: opentodo
+spec:
+  # Protect the first owner registration without rotating the token on each sync.
+  refreshPolicy: CreatedOnce
+  target:
+    name: opentodo-setup-token
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: opentodo-setup-token
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opentodo-data
+  namespace: opentodo
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  storageClassName: hetzner-storagebox
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: opentodo-tailscale-only
+  namespace: opentodo
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: opentodo
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+          podSelector:
+            matchLabels:
+              tailscale.com/parent-resource: opentodo-tailscale
+              tailscale.com/parent-resource-ns: opentodo
+              tailscale.com/parent-resource-type: ingress
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Web push notifications use outbound HTTPS.
+    - ports:
+        - protocol: TCP
+          port: 443
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: opentodo
+  namespace: argocd
+spec:
+  destination:
+    namespace: opentodo
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    repoURL: ghcr.io/opentodoapp/charts
+    chart: opentodo
+    targetRevision: 1.27.0
+    helm:
+      releaseName: opentodo
+      valuesObject:
+        env:
+          OPENTODO_BASE_URL: https://opentodo.rat-shilling.ts.net
+          OPENTODO_ALLOW_SIGNUP: "false"
+        setupToken:
+          generate: false
+          existingSecret: opentodo-setup-token
+          secretKey: password
+        persistence:
+          enabled: true
+          existingClaim: opentodo-data
+        service:
+          type: ClusterIP
+          port: 80
+        ingress:
+          enabled: false
+        httpRoute:
+          enabled: false
+        resources:
+          requests:
+            cpu: 50m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+  syncPolicy:
+    automated:
+      allowEmpty: false
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: opentodo-tailscale
+  namespace: opentodo
+  annotations:
+    tailscale.com/hostname: opentodo
+    tailscale.com/funnel: "false"
+    tailscale.com/proxy-class: disable-udp-gso
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - opentodo
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: opentodo
+                port:
+                  number: 80
