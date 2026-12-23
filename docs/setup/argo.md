@@ -79,7 +79,7 @@ kubectl apply -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/r
   -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/refs/heads/main/config/crd/standard/gateway.networking.k8s.io_grpcroutes.yaml \
   -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/refs/heads/main/config/crd/standard/gateway.networking.k8s.io_httproutes.yaml \
   -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/refs/heads/main/config/crd/standard/gateway.networking.k8s.io_referencegrants.yaml \
-  -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v1.2.0/config/crd/experimental/gateway.networking.k8s.io_tlsroutes.yaml
+  -f https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/v1.6.3/config/crd/standard/gateway.networking.k8s.io_tlsroutes.yaml
 ```
 
 Cert-Manager: 
@@ -286,6 +286,7 @@ different levels of management.
 | `homarr.manifest` | `homarr.yaml` | `homarr` |
 | `kube-system.manifest` | `kube-system.yaml` | `cilium`, `coredns`, `gatewaycrds`, `metrics-server` |
 | `monitoring.manifest` | `monitoring.yaml` | `grafana`, `kube-prometheus-stack`, `loki`, `fluentbit` when enabled |
+| `opentodo.manifest` | [`opentodo.yaml`](../../kubernetes/argo/manifests/opentodo.yaml) | [`opentodo`](opentodo.md) |
 | `postgres.manifest` | `postgres.yaml` | None; manages the PostgreSQL custom resource and PushSecrets |
 | `postgres-operator.manifest` | `postgres-operator.yaml` | `postgres-operator`, `postgres-operator-ui` |
 | `reloader.manifest` | `reloader.yaml` | `reloader` |
