@@ -63,6 +63,13 @@ spec:
         public:
           defaultRoles: false
           defaultUsers: false
+    keycloak:
+      defaultUsers: true
+      extensions: {}
+      schemas:
+        data:
+          defaultRoles: false
+          defaultUsers: false
     vikunja:
       defaultUsers: true
       extensions: {}
@@ -134,6 +141,33 @@ spec:
         secretKey: password
         remoteRef:
           remoteKey: postgres.cluster01.homarr.owner
+          property: password
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: cluster01.keycloak.owner
+  namespace: postgres
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: "5m"
+  secretStoreRefs:
+    - name: 1password
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: keycloak-owner-user.cluster01.credentials.postgresql.acid.zalan.do
+  data:
+    - match:
+        secretKey: username
+        remoteRef:
+          remoteKey: postgres.cluster01.keycloak.owner
+          property: username
+    - match:
+        secretKey: password
+        remoteRef:
+          remoteKey: postgres.cluster01.keycloak.owner
           property: password
 ---
 apiVersion: external-secrets.io/v1alpha1
