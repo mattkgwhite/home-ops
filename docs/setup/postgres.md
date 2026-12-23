@@ -5,8 +5,8 @@ and UI Helm Applications, pinned to chart version `1.15.1`. Both use the
 `postgres-operator` namespace. The operator watches the `postgres` namespace.
 
 `kubernetes/argo/manifests/postgres.yaml` defines `cluster01`: one PostgreSQL 17
-instance with one `10Gi` `hcloud-volumes` volume. Homarr, Vikunja, and Vaultwarden
-have separate prepared databases and owner credentials on that instance.
+instance with one `10Gi` `hcloud-volumes` volume. Homarr, Keycloak, Vikunja, and
+Vaultwarden have separate prepared databases and owner credentials on that instance.
 
 The separate Authentik `cluster00` definition and its PushSecret are preserved
 in `kubernetes/argo/not-deployed/postgres-authentik.yaml`. They are excluded from
@@ -45,6 +45,7 @@ ClusterSecretStore:
 | Database | Item | Fields |
 | --- | --- | --- |
 | Homarr | `postgres.cluster01.homarr.owner` | `username`, `password` |
+| Keycloak | `postgres.cluster01.keycloak.owner` | `username`, `password` |
 | Vikunja | `postgres.cluster01.vikunja.owner` | `username`, `password` |
 | Vaultwarden | `postgres.cluster01.vaultwarden.owner` | `username`, `password` |
 
