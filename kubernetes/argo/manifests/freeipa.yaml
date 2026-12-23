@@ -102,6 +102,18 @@ spec:
         - protocol: TCP
           port: 53
 ---
+# Install kubernetes/talos/patches/freeipa-runtime.yaml on this worker before syncing.
+apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: freeipa
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+handler: freeipa
+scheduling:
+  nodeSelector:
+    kubernetes.io/hostname: talos-oc7-jd1
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -123,6 +135,7 @@ spec:
       serviceAccountName: freeipa
       # systemd needs root inside a user namespace and writable delegated cgroups.
       hostUsers: false
+      runtimeClassName: freeipa
       # Keep the installed server identity in sync with the Tailscale HTTPS name.
       hostnameOverride: freeipa.rat-shilling.ts.net
       terminationGracePeriodSeconds: 120
