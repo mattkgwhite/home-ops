@@ -1,0 +1,237 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: freeipa
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: freeipa
+  namespace: freeipa
+automountServiceAccountToken: false
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: freeipa-bootstrap
+  namespace: freeipa
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: 1password
+  target:
+    name: freeipa-bootstrap
+    template:
+      engineVersion: v2
+      data:
+        # The installer parses this file with xargs. Quote each password as one argument.
+        ipa-server-install-options: |
+          --admin-password='{{ .adminPassword | replace "'" "'\\''" }}'
+          --ds-password='{{ .dsPassword | replace "'" "'\\''" }}'
+  # Set distinct passwords in the homelab vault before the first sync.
+  # Once /data is initialised, password changes must be made in FreeIPA.
+  data:
+    - secretKey: adminPassword
+      remoteRef:
+        key: freeipa-bootstrap
+        property: admin-password
+    - secretKey: dsPassword
+      remoteRef:
+        key: freeipa-bootstrap
+        property: ds-password
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: freeipa-data
+  namespace: freeipa
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  storageClassName: hcloud-volumes
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: freeipa-tailscale-only
+  namespace: freeipa
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: freeipa
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+          podSelector:
+            matchLabels:
+              tailscale.com/parent-resource: freeipa-tailscale
+              tailscale.com/parent-resource-ns: freeipa
+              tailscale.com/parent-resource-type: ingress
+      ports:
+        - protocol: TCP
+          port: 443
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: freeipa
+  namespace: freeipa
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  progressDeadlineSeconds: 1800
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: freeipa
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: freeipa
+    spec:
+      serviceAccountName: freeipa
+      # systemd needs root inside a user namespace and writable delegated cgroups.
+      hostUsers: false
+      # Keep the installed server identity in sync with the Tailscale HTTPS name.
+      hostnameOverride: freeipa.rat-shilling.ts.net
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: freeipa
+          image: freeipa/freeipa-server:almalinux-9-4.12.2
+          securityContext:
+            readOnlyRootFilesystem: true
+          env:
+            - name: IPA_SERVER_INSTALL_OPTS
+              value: >-
+                --unattended --domain=rat-shilling.ts.net --realm=RAT-SHILLING.TS.NET
+                --no-ntp --no-host-dns
+            - name: IPA_SERVER_IP
+              value: no-update
+          ports:
+            - name: https
+              containerPort: 443
+          startupProbe:
+            exec:
+              command: ["/usr/bin/systemctl", "is-active", "--quiet", "ipa"]
+            failureThreshold: 150
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              scheme: HTTPS
+              port: https
+              path: /ipa/ui/
+              httpHeaders:
+                - name: Host
+                  value: freeipa.rat-shilling.ts.net
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: https
+            periodSeconds: 30
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: bootstrap
+              mountPath: /data/ipa-server-install-options
+              subPath: ipa-server-install-options
+              readOnly: true
+            - name: run
+              mountPath: /run
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: freeipa-data
+        - name: bootstrap
+          secret:
+            secretName: freeipa-bootstrap
+            defaultMode: 0400
+        - name: run
+          emptyDir:
+            medium: Memory
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: freeipa
+  namespace: freeipa
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: freeipa
+  ports:
+    - name: https
+      port: 443
+      targetPort: https
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: freeipa-tailscale
+  namespace: freeipa
+  annotations:
+    tailscale.com/hostname: freeipa
+    tailscale.com/funnel: "false"
+    tailscale.com/proxy-class: disable-udp-gso
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - freeipa
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: freeipa
+                port:
+                  number: 443
