@@ -9,7 +9,7 @@
 
 ## Workloads pinned to Athena
 
-The `olumpus` cluster pins the following workloads to Athena. Their Argo CD Helm values set `kubernetes.io/hostname` to `talos-oc7-jd1` under `nodeSelector`. The rollout was verified on 2026-11-14. It moved Argo CD reconciliation and External Secrets processing off Electra (`talos-iwd-lqp`) to free memory for the control plane.
+The `olumpus` cluster pins the following workloads to Athena. Their Argo CD Helm values set `kubernetes.io/hostname` to `athena` under `nodeSelector`. The rollout was verified on 2026-11-14. It moved Argo CD reconciliation and External Secrets processing off Electra (`electra`) to free memory for the control plane.
 
 | Namespace | Kind | Workload | GitOps manifest and Helm value |
 |---|---|---|---|
@@ -31,7 +31,7 @@ mise x -- kubectl -n argocd get applications argocd external-secrets
 mise x -- kubectl get externalsecrets -A
 ```
 
-The five pods should be ready with `talos-oc7-jd1` in the `NODE` column. Both Applications should show `Synced` and `Healthy`. Check that periodic ExternalSecrets report `Ready=True` and continue to refresh on schedule.
+The five pods should be ready with `athena` in the `NODE` column. Both Applications should show `Synced` and `Healthy`. Check that periodic ExternalSecrets report `Ready=True` and continue to refresh on schedule.
 
 ## Cluster networking
 
@@ -40,8 +40,8 @@ The live `olumpus` configuration was checked on 2026-10-17:
 | Network | Range or address |
 |---|---|
 | Cluster pods | `10.244.0.0/16` |
-| Control-plane pods (`talos-iwd-lqp`) | `10.244.1.0/24` |
-| Worker pods (`talos-oc7-jd1`) | `10.244.0.0/24` |
+| Control-plane pods (`electra`) | `10.244.1.0/24` |
+| Worker pods (`athena`) | `10.244.0.0/24` |
 | Kubernetes Services | `10.96.0.0/12` |
 | Cluster DNS Service | `10.96.0.10` |
 
@@ -49,8 +49,8 @@ Public node addresses are represented by placeholders throughout this document:
 
 | Placeholder | Node |
 |---|---|
-| `control-plane-ip` | `talos-iwd-lqp` |
-| `worker-ip` | `talos-oc7-jd1` |
+| `control-plane-ip` | `electra` |
+| `worker-ip` | `athena` |
 
 Replace these placeholders with the corresponding node's current public IPv4 address when configuring firewall rules or interpreting packet captures. A `/32` suffix restricts a firewall source to that single address.
 

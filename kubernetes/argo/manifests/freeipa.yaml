@@ -112,7 +112,7 @@ metadata:
 handler: freeipa
 scheduling:
   nodeSelector:
-    kubernetes.io/hostname: talos-oc7-jd1
+    kubernetes.io/hostname: athena
 ---
 apiVersion: apps/v1
 kind: Deployment

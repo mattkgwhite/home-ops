@@ -46,7 +46,7 @@ spec:
       valuesObject:
         controller:
           nodeSelector:
-            kubernetes.io/hostname: talos-oc7-jd1
+            kubernetes.io/hostname: athena
           resources:
             requests:
               cpu: 250m
@@ -68,7 +68,7 @@ spec:
               g, ArgoCD Admin, role:admin
         repoServer:
           nodeSelector:
-            kubernetes.io/hostname: talos-oc7-jd1
+            kubernetes.io/hostname: athena
           resources:
             requests:
               cpu: 100m

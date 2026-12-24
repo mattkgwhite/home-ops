@@ -8,8 +8,8 @@ Both nodes were visible in Omni at the end of this session. This confirms machin
 
 | Machine | Role | Public address used today |
 | --- | --- | --- |
-| `talos-iwd-lqp` | Control plane | `<control-ip>` |
-| `talos-oc7-jd1` | Worker | `<worker-ip>` |
+| `electra` | Control plane | `<control-ip>` |
+| `athena` | Worker | `<worker-ip>` |
 | Docker VPS | Omni and Tailscale | Private IP `172.16.0.3` |
 
 - Existing Kubernetes cluster: `olumpus`, with Talos `1.13.7` and Kubernetes `1.31.0` observed during import.
@@ -235,7 +235,7 @@ Confirm two machines with `CONNECTED true`, and compare their UUIDs with the Kub
 Create a diagnostic shell on the control plane:
 
 ```sh
-kubectl debug node/talos-iwd-lqp \
+kubectl debug node/electra \
   --namespace kube-system \
   --image=curlimages/curl \
   --profile=general \
@@ -250,7 +250,7 @@ curl -v --connect-timeout 5 --max-time 10 \
   'https://omni.<tail-net>.ts.net:8090/'
 ```
 
-For the worker, use `node/talos-oc7-jd1` in the debug command. `--resolve` bypasses DNS for this request only. Initially the connection was refused; after exposing 8090, TLS responded but the diagnostic container rejected the internal CA. That container has its own trust store, independent of Talos's `TrustedRootsConfig`.
+For the worker, use `node/athena` in the debug command. `--resolve` bypasses DNS for this request only. Initially the connection was refused; after exposing 8090, TLS responded but the diagnostic container rejected the internal CA. That container has its own trust store, independent of Talos's `TrustedRootsConfig`.
 
 After exiting the shell, remove the debug pod using the actual name printed by `kubectl debug`:
 
