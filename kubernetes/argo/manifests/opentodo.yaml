@@ -45,6 +45,21 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Prune=false
 spec:
+  storageClassName: hetzner-storagebox
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opentodo-data-hcloud
+  namespace: opentodo
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
   storageClassName: hcloud-volumes
   accessModes:
     - ReadWriteOnce
@@ -123,7 +138,7 @@ spec:
           secretKey: password
         persistence:
           enabled: true
-          existingClaim: opentodo-data
+          existingClaim: opentodo-data-hcloud
         service:
           type: ClusterIP
           port: 80
