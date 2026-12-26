@@ -1,0 +1,16 @@
+# Alternative to freeipa-runtime.yaml for Talos nodes using the cgroupfs driver.
+# Install the siderolabs/crun system extension on athena first.
+# Replace the existing FreeIPA CRICustomizationConfig with this document.
+# Keep the default runc runtime and FreeIPA's Kubernetes RuntimeClass unchanged.
+apiVersion: v1alpha1
+kind: CRICustomizationConfig
+name: freeipa
+content: |
+  [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.freeipa]
+    runtime_type = "io.containerd.runc.v2"
+    base_runtime_spec = "/etc/cri/conf.d/base-spec.json"
+    cgroup_writable = true
+
+    [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.freeipa.options]
+      BinaryName = "/usr/local/bin/crun"
+      ShimCgroup = "/podruntime/shim"
