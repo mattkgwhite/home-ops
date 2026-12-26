@@ -189,7 +189,7 @@ spec:
     - git:
         requeueAfterSeconds: 300
         files:
-          - path: kubernetes/argo/manifests/authelia.yaml
+          # - path: kubernetes/argo/manifests/authelia.yaml
           # - path: kubernetes/argo/manifests/bookstack.yaml
           - path: kubernetes/argo/manifests/cert-manager.yaml
           - path: kubernetes/argo/manifests/crossplane.yaml
