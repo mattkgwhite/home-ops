@@ -188,12 +188,15 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+              subPath: server-data-live
             - name: bootstrap
               mountPath: /data/ipa-server-install-options
               subPath: ipa-server-install-options
               readOnly: true
             - name: run
               mountPath: /run
+            - name: shm
+              mountPath: /dev/shm
             - name: tmp
               mountPath: /tmp
       volumes:
@@ -207,6 +210,10 @@ spec:
         - name: run
           emptyDir:
             medium: Memory
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 2Gi
         - name: tmp
           emptyDir: {}
 ---
