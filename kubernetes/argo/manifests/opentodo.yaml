@@ -125,7 +125,7 @@ spec:
   source:
     repoURL: ghcr.io/opentodoapp/charts
     chart: opentodo
-    targetRevision: 1.32.0
+    targetRevision: 1.33.0
     helm:
       releaseName: opentodo
       valuesObject:
